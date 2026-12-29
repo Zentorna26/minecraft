@@ -3,12 +3,14 @@ package com.petrik.menu.dev;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+import com.petrik.menu.inventory.InventoryScale;
 import com.petrik.menu.screen.PetrikTitleScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.LevelLoadingScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.option.ControlsOptionsScreen;
 import net.minecraft.client.gui.screen.option.KeybindsScreen;
@@ -19,9 +21,12 @@ import net.minecraft.client.gui.screen.option.VideoOptionsScreen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.WorldPresets;
+import org.lwjgl.glfw.GLFW;
 
 /** Walks through the menus in CI and saves a picture of each. Not part of the released jar. */
 public final class Shots {
@@ -57,6 +62,33 @@ public final class Shots {
 		add("11_pause", () -> mc.createIntegratedServerLoader().createAndStart("demo", MinecraftServer.DEMO_LEVEL_INFO,
 				GeneratorOptions.DEMO_OPTIONS, WorldPresets::createDemoOptions), 40);
 		add("12_video_ingame", () -> mc.setScreen(new VideoOptionsScreen(mc.currentScreen, mc.options)), 20);
+		add("12b_inventory", () -> {
+			var items = mc.player.getInventory();
+			items.setStack(0, new ItemStack(Items.IRON_PICKAXE));
+			items.setStack(2, new ItemStack(Items.TORCH, 48));
+			items.setStack(9, new ItemStack(Items.COPPER_INGOT, 64));
+			items.setStack(10, new ItemStack(Items.IRON_INGOT, 38));
+			items.setStack(20, new ItemStack(Items.REDSTONE, 12));
+			mc.setScreen(new InventoryScreen(mc.player));
+			// Rest the pointer on the copper ingots.
+			GLFW.glfwSetCursorPos(mc.getWindow().getHandle(), 640 + (8 + 8 - 88) * 3, 360 + (84 + 8 - 83) * 3);
+		}, 20);
+		add("12c_inventory_big", () -> InventoryScale.change(1), 20);
+		add("12d_inventory_small", () -> {
+			InventoryScale.change(-1);
+			InventoryScale.change(-1);
+		}, 20);
+		add("12e_after", () -> {
+			System.out.println("[petrik] scale in inventory " + mc.getWindow().getScaleFactor());
+			mc.setScreen(null);
+			System.out.println("[petrik] scale after " + mc.getWindow().getScaleFactor());
+			InventoryScale.change(1);
+			InventoryScale.change(1);
+			mc.setScreen(new InventoryScreen(mc.player));
+			System.out.println("[petrik] scale reopened " + mc.getWindow().getScaleFactor());
+			mc.setScreen(new GameMenuScreen(true));
+			System.out.println("[petrik] scale in pause " + mc.getWindow().getScaleFactor());
+		}, 20);
 		add("13_title_continue", () -> {
 			mc.world.disconnect();
 			mc.disconnect();

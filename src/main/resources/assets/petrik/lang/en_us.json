@@ -35,5 +35,7 @@
   "petrik.time.minutes": "%s min ago",
   "petrik.time.hours": "%s h ago",
   "petrik.time.yesterday": "Yesterday",
-  "petrik.time.days": "%s d ago"
+  "petrik.time.days": "%s d ago",
+  "petrik.inventory.smaller": "Smaller inventory (Ctrl + wheel)",
+  "petrik.inventory.bigger": "Bigger inventory (Ctrl + wheel)"
 }

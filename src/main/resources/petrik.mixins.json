@@ -6,6 +6,9 @@
     "CheckboxWidgetMixin",
     "EntryListWidgetMixin",
     "GameMenuScreenAccessor",
+    "HandledScreenAccessor",
+    "HandledScreenMixin",
+    "InventoryScreenMixin",
     "LevelLoadingScreenMixin",
     "MinecraftClientMixin",
     "PressableWidgetMixin",
@@ -17,6 +20,8 @@
     "TabNavigationWidgetMixin",
     "TextFieldWidgetMixin",
     "TextRendererMixin",
+    "TexturedButtonWidgetMixin",
+    "TooltipBackgroundRendererMixin",
     "WorldEntryAccessor",
     "WorldListWidgetInvoker"
   ],

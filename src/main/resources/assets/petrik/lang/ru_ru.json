@@ -35,5 +35,7 @@
   "petrik.time.minutes": "%s мин назад",
   "petrik.time.hours": "%s ч назад",
   "petrik.time.yesterday": "Вчера",
-  "petrik.time.days": "%s дн. назад"
+  "petrik.time.days": "%s дн. назад",
+  "petrik.inventory.smaller": "Меньше инвентарь (Ctrl + колёсико)",
+  "petrik.inventory.bigger": "Больше инвентарь (Ctrl + колёсико)"
 }
