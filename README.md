@@ -6,12 +6,12 @@ Languages: English (default), Ukrainian, Russian. The mod follows the language c
 
 ## Download
 
-Actions → the latest green **build** → Artifacts → `petrik-kapustochka-menu`. Unzip it and put the `.jar` into the `mods` folder of your modpack. It needs Fabric API; Mod Menu, Sodium and Iris are optional.
+[petrik-kapustochka-menu-1.0.0.jar](https://github.com/Zentorna26/minecraft/raw/screenshots/petrik-kapustochka-menu-1.0.0.jar): put it into the `mods` folder of your modpack. It needs Fabric API; Mod Menu, Sodium and Iris are optional.
 
 ## Build it yourself
 
 `./gradlew build`; the jar appears in `build/libs`.
 
-Screenshots of every build are on the `screenshots` branch.
+The finished jar and screenshots of the latest build are on the `screenshots` branch.
 
 Not affiliated with Mojang or Microsoft. Fonts: Handjet and Press Start 2P, under the SIL Open Font License (texts next to the fonts).

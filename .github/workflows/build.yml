@@ -41,7 +41,7 @@ jobs:
         run: |
           mkdir -p /tmp/s && cp run/screenshots/*.png /tmp/s/ 2>/dev/null || true
           tail -c 200000 run/ci.log > /tmp/s/ci.log 2>/dev/null || true
-          cp run/prod.log /tmp/s/ 2>/dev/null || true
+          cp run/prod.log build/libs/*.jar /tmp/s/ 2>/dev/null || true
           cd /tmp/s && git init -q -b screenshots . && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots of ${GITHUB_SHA}" --allow-empty
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" screenshots
