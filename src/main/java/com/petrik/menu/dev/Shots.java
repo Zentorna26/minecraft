@@ -104,7 +104,15 @@ public final class Shots {
 			mc.onResolutionChanged();
 			mc.setScreen(new InventoryScreen(mc.player));
 		}, 20);
-		add("12h_creative_click_plus", () -> press("+"), 20);
+		add("12h_creative_click_minus", () -> {
+			press("-");
+			mc.getToastManager().clear();
+		}, 4);
+		add("12h_creative_click_plus", () -> {
+			System.out.println("[petrik] scale after minus " + mc.getWindow().getScaleFactor());
+			press("+");
+			mc.getToastManager().clear();
+		}, 4);
 		add("12i_creative_search", () -> tab(ItemGroup.Type.SEARCH), 20);
 		add("12j_creative_own", () -> tab(ItemGroup.Type.INVENTORY), 20);
 		add("12k_survival_again", () -> {
