@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "petrik",
+  "version": "${version}",
+  "name": "Petrik Kapustochka Menu",
+  "description": "Custom main menu, world picker, loading and pause screens, and restyled settings. English, Ukrainian and Russian.",
+  "authors": ["Petrik Kapustochka"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/petrik/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["com.petrik.menu.PetrikMenu"] },
+  "mixins": ["petrik.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.14.21",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

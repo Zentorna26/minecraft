@@ -1,0 +1,114 @@
+package com.petrik.menu.dev;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+import com.petrik.menu.screen.PetrikTitleScreen;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.GameMenuScreen;
+import net.minecraft.client.gui.screen.LevelLoadingScreen;
+import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.screen.option.ControlsOptionsScreen;
+import net.minecraft.client.gui.screen.option.KeybindsScreen;
+import net.minecraft.client.gui.screen.option.LanguageOptionsScreen;
+import net.minecraft.client.gui.screen.option.OptionsScreen;
+import net.minecraft.client.gui.screen.option.SoundOptionsScreen;
+import net.minecraft.client.gui.screen.option.VideoOptionsScreen;
+import net.minecraft.client.gui.screen.world.CreateWorldScreen;
+import net.minecraft.client.gui.screen.world.SelectWorldScreen;
+import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.gen.GeneratorOptions;
+import net.minecraft.world.gen.WorldPresets;
+
+/** Walks through the menus in CI and saves a picture of each. Not part of the released jar. */
+public final class Shots {
+	private record Step(String name, Runnable open, int wait) {
+	}
+
+	private static final Deque<Step> STEPS = new ArrayDeque<>();
+	private static Step current;
+	private static int ticks;
+	private static boolean loadingShot;
+
+	public static void start() {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		add("01_title_uk", () -> { }, 60);
+		add("02_options", () -> mc.setScreen(new OptionsScreen(new TitleScreen(), mc.options)), 20);
+		add("03_video", () -> mc.setScreen(new VideoOptionsScreen(new TitleScreen(), mc.options)), 20);
+		add("04_sound", () -> mc.setScreen(new SoundOptionsScreen(new TitleScreen(), mc.options)), 20);
+		add("05_controls", () -> mc.setScreen(new ControlsOptionsScreen(new TitleScreen(), mc.options)), 20);
+		add("06_keys", () -> mc.setScreen(new KeybindsScreen(new TitleScreen(), mc.options)), 20);
+		add("07_language", () -> mc.setScreen(new LanguageOptionsScreen(new TitleScreen(), mc.options, mc.getLanguageManager())), 20);
+		add("08_servers", () -> mc.setScreen(new MultiplayerScreen(new TitleScreen())), 20);
+		add("09_create", () -> CreateWorldScreen.create(mc, new TitleScreen()), 60);
+		add("11_pause", () -> mc.createIntegratedServerLoader().createAndStart("demo", MinecraftServer.DEMO_LEVEL_INFO,
+				GeneratorOptions.DEMO_OPTIONS, WorldPresets::createDemoOptions), 40);
+		add("12_video_ingame", () -> mc.setScreen(new VideoOptionsScreen(new GameMenuScreen(true), mc.options)), 20);
+		add("13_title_continue", () -> {
+			mc.world.disconnect();
+			mc.disconnect();
+			mc.setScreen(new TitleScreen());
+		}, 60);
+		add("14_worlds", () -> mc.setScreen(new SelectWorldScreen(new TitleScreen())), 60);
+		language("ru_ru", "15_title_ru");
+		add("16_worlds_ru", () -> mc.setScreen(new SelectWorldScreen(new TitleScreen())), 60);
+		language("en_us", "17_title_en");
+		ClientTickEvents.END_CLIENT_TICK.register(Shots::tick);
+	}
+
+	private static void language(String code, String name) {
+		add(name, () -> {
+			MinecraftClient mc = MinecraftClient.getInstance();
+			mc.getLanguageManager().setLanguage(code);
+			mc.options.language = code;
+			mc.reloadResources();
+			mc.setScreen(new TitleScreen());
+		}, 60);
+	}
+
+	private static void add(String name, Runnable open, int wait) {
+		STEPS.add(new Step(name, open, wait));
+	}
+
+	private static void tick(MinecraftClient mc) {
+		if (mc.currentScreen instanceof LevelLoadingScreen && !loadingShot && ticks++ > 15) {
+			loadingShot = true;
+			shoot(mc, "10_loading");
+		}
+		if (mc.getOverlay() != null) {
+			ticks = 0;
+			return;
+		}
+		if (current == null) {
+			if (!(mc.currentScreen instanceof PetrikTitleScreen)) return;
+			next(mc);
+			return;
+		}
+		if (current.name.equals("11_pause")) {
+			if (mc.player == null || mc.currentScreen instanceof LevelLoadingScreen) return;
+			if (!(mc.currentScreen instanceof GameMenuScreen)) {
+				if (mc.currentScreen == null) mc.setScreen(new GameMenuScreen(true));
+				ticks = 0;
+				return;
+			}
+		}
+		if (++ticks < current.wait) return;
+		shoot(mc, current.name);
+		next(mc);
+	}
+
+	private static void next(MinecraftClient mc) {
+		ticks = 0;
+		current = STEPS.poll();
+		if (current == null) mc.scheduleStop();
+		else current.open.run();
+	}
+
+	private static void shoot(MinecraftClient mc, String name) {
+		ScreenshotRecorder.saveScreenshot(mc.runDirectory, name + ".png", mc.getFramebuffer(), text -> { });
+		System.out.println("[petrik] shot " + name);
+	}
+}
