@@ -25,7 +25,7 @@ import net.minecraft.world.gen.WorldPresets;
 
 /** Walks through the menus in CI and saves a picture of each. Not part of the released jar. */
 public final class Shots {
-	private record Step(String name, Runnable open, int wait) {
+	private record Step(String name, Runnable open, int delay) {
 	}
 
 	private static final Deque<Step> STEPS = new ArrayDeque<>();
@@ -69,8 +69,8 @@ public final class Shots {
 		}, 60);
 	}
 
-	private static void add(String name, Runnable open, int wait) {
-		STEPS.add(new Step(name, open, wait));
+	private static void add(String name, Runnable open, int delay) {
+		STEPS.add(new Step(name, open, delay));
 	}
 
 	private static void tick(MinecraftClient mc) {
@@ -95,7 +95,7 @@ public final class Shots {
 				return;
 			}
 		}
-		if (++ticks < current.wait) return;
+		if (++ticks < current.delay) return;
 		shoot(mc, current.name);
 		next(mc);
 	}
