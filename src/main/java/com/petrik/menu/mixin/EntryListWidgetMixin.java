@@ -49,6 +49,11 @@ public abstract class EntryListWidgetMixin {
 		ci.cancel();
 	}
 
+	@ModifyConstant(method = "render", constant = @Constant(intValue = 0xFF000000), require = 0)
+	private int petrik$scrollTrack(int color) {
+		return Theme.styled() ? Theme.PANEL_DEEP : color;
+	}
+
 	@ModifyConstant(method = "render", constant = @Constant(intValue = 0xFF808080), require = 0)
 	private int petrik$scrollShade(int color) {
 		return Theme.styled() ? Theme.COPPER_DARK : color;

@@ -85,7 +85,7 @@ public class PetrikTitleScreen extends TitleScreen {
 			this.lastWorld = this.worlds.join().stream().max(Comparator.comparingLong(LevelSummary::getLastPlayed)).orElse(null);
 			if (this.lastWorld != null) {
 				this.continueButton.active = true;
-				this.continueButton.setDetail(Text.literal(this.lastWorld.getDisplayName() + ", ").append(Theme.ago(this.lastWorld.getLastPlayed())));
+				this.continueButton.setDetail(Text.literal(this.lastWorld.getDisplayName() + ", ").append(Theme.ago(this.lastWorld.getLastPlayed()).getString().toLowerCase()));
 			}
 		}
 		this.worlds = null;

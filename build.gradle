@@ -17,6 +17,8 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
 	// CI only: check the menus next to the mods people usually have.
 	if (System.getenv('PETRIK_SHOTS') != null) {
 		modLocalRuntime 'maven.modrinth:modmenu:7.2.2'
@@ -55,3 +57,9 @@ java {
 
 // The screenshot walk-through is for CI only.
 tasks.named('jar') { exclude 'com/petrik/menu/dev/**' }
+
+// Starts the real game with the finished jar.
+tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	useXVFB = false
+	programArgs.addAll('--width', '1280', '--height', '720')
+}

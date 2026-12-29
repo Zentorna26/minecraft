@@ -84,7 +84,6 @@ public class PetrikWorldsScreen extends SelectWorldScreen {
 		this.shown = List.of();
 		this.choose(null);
 		this.list = new WorldListWidget(this, this.client, this.width, this.height, this.gridTop(), this.gridBottom(), 36, query, this.list);
-		this.setInitialFocus(this.searchBox);
 	}
 
 	private int margin() {

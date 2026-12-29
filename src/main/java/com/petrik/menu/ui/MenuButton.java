@@ -43,7 +43,7 @@ public class MenuButton extends ButtonWidget {
 		TextRenderer renderer = MinecraftClient.getInstance().textRenderer;
 		int bottom = y + this.height - (primary ? 2 : 0);
 		if (this.detail != null) {
-			this.line(context, renderer, this.getMessage(), y + 3, y + 14, color);
+			this.line(context, renderer, this.getMessage(), y + 2, y + 13, color);
 			this.line(context, renderer, this.detail, y + 13, y + 24, color);
 		} else {
 			this.line(context, renderer, this.getMessage(), y, bottom, color);
@@ -51,8 +51,9 @@ public class MenuButton extends ButtonWidget {
 	}
 
 	private void line(DrawContext context, TextRenderer renderer, Text text, int top, int bottom, int color) {
-		int left = this.getX() + 6;
-		int right = this.getX() + this.width - 6;
+		int pad = this.centered ? 3 : 6;
+		int left = this.getX() + pad;
+		int right = this.getX() + this.width - pad;
 		if (!this.centered && renderer.getWidth(text) <= right - left) {
 			context.drawText(renderer, text, left, (top + bottom - 9) / 2 + 1, color, false);
 			return;

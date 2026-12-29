@@ -30,11 +30,18 @@ jobs:
           mkdir -p run
           printf 'version:3465\nlang:uk_ua\nonboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:3\nsimulationDistance:5\n' > run/options.txt
           timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient 2>&1 | tee run/ci.log | tail -150
+      - name: Start the finished jar
+        run: |
+          sudo apt-get install -yq imagemagick >/dev/null
+          xvfb-run -a -s '-screen 0 1280x720x24' bash -c './gradlew prodClient > run/prod.log 2>&1 & sleep 120; import -window root run/screenshots/99_jar.png' || true
+          pkill java || true
+          tail -30 run/prod.log
       - name: Save the pictures
         if: always()
         run: |
           mkdir -p /tmp/s && cp run/screenshots/*.png /tmp/s/ 2>/dev/null || true
           tail -c 200000 run/ci.log > /tmp/s/ci.log 2>/dev/null || true
+          cp run/prod.log /tmp/s/ 2>/dev/null || true
           cd /tmp/s && git init -q -b screenshots . && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots of ${GITHUB_SHA}" --allow-empty
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" screenshots
