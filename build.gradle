@@ -30,6 +30,7 @@ loom {
 			// CI only: walks through the menus and saves screenshots.
 			if (System.getenv('PETRIK_SHOTS') != null) {
 				vmArg '-Dpetrik.shots=true'
+				vmArg '-Dsodium.checks.issue2561=false'
 				programArgs '--width', '1280', '--height', '720', '--username', 'Kapustochka'
 			}
 		}
