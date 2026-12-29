@@ -4,11 +4,24 @@ plugins {
 
 base { archivesName = 'petrik-kapustochka-menu' }
 
+repositories {
+	exclusiveContent {
+		forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// CI only: check the menus next to the mods people usually have.
+	if (System.getenv('PETRIK_SHOTS') != null) {
+		modLocalRuntime 'maven.modrinth:modmenu:7.2.2'
+		modLocalRuntime 'maven.modrinth:sodium:mc1.20.1-0.5.11'
+	}
 }
 
 loom {

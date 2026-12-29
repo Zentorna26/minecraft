@@ -1,6 +1,6 @@
 { "providers": [
   { "type": "space", "advances": { " ": 3, "\u200c": 0 } },
-  { "type": "ttf", "file": "petrik:handjet.ttf", "size": 13.0, "oversample": 6.0, "shift": [0.0, 1.0] },
+  { "type": "ttf", "file": "petrik:handjet.ttf", "size": 13.0, "oversample": 6.0, "shift": [0.0, 0.0] },
   { "type": "reference", "id": "minecraft:include/default" },
   { "type": "reference", "id": "minecraft:include/unifont" }
 ] }

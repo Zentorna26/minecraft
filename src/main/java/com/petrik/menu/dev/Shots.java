@@ -36,25 +36,35 @@ public final class Shots {
 	public static void start() {
 		MinecraftClient mc = MinecraftClient.getInstance();
 		add("01_title_uk", () -> { }, 60);
-		add("02_options", () -> mc.setScreen(new OptionsScreen(new TitleScreen(), mc.options)), 20);
-		add("03_video", () -> mc.setScreen(new VideoOptionsScreen(new TitleScreen(), mc.options)), 20);
-		add("04_sound", () -> mc.setScreen(new SoundOptionsScreen(new TitleScreen(), mc.options)), 20);
-		add("05_controls", () -> mc.setScreen(new ControlsOptionsScreen(new TitleScreen(), mc.options)), 20);
-		add("06_keys", () -> mc.setScreen(new KeybindsScreen(new TitleScreen(), mc.options)), 20);
-		add("07_language", () -> mc.setScreen(new LanguageOptionsScreen(new TitleScreen(), mc.options, mc.getLanguageManager())), 20);
-		add("08_servers", () -> mc.setScreen(new MultiplayerScreen(new TitleScreen())), 20);
-		add("09_create", () -> CreateWorldScreen.create(mc, new TitleScreen()), 60);
+		add("02_options", () -> mc.setScreen(new OptionsScreen(mc.currentScreen, mc.options)), 20);
+		add("03_video", () -> mc.setScreen(new VideoOptionsScreen(mc.currentScreen, mc.options)), 20);
+		add("04_sound", () -> mc.setScreen(new SoundOptionsScreen(mc.currentScreen, mc.options)), 20);
+		add("05_controls", () -> mc.setScreen(new ControlsOptionsScreen(mc.currentScreen, mc.options)), 20);
+		add("06_keys", () -> mc.setScreen(new KeybindsScreen(mc.currentScreen, mc.options)), 20);
+		add("07_language", () -> mc.setScreen(new LanguageOptionsScreen(mc.currentScreen, mc.options, mc.getLanguageManager())), 20);
+		add("08_servers", () -> mc.setScreen(new MultiplayerScreen(mc.currentScreen)), 20);
+		add("08b_mods", () -> com.petrik.menu.ui.Theme.openMods(mc.currentScreen), 40);
+		add("08c_sodium", () -> {
+			try {
+				var constructor = Class.forName("me.jellysquid.mods.sodium.client.gui.SodiumOptionsGUI").getDeclaredConstructors()[0];
+				constructor.setAccessible(true);
+				mc.setScreen((net.minecraft.client.gui.screen.Screen) constructor.newInstance(mc.currentScreen));
+			} catch (ReflectiveOperationException e) {
+				System.out.println("[petrik] no Sodium: " + e);
+			}
+		}, 30);
+		add("09_create", () -> CreateWorldScreen.create(mc, mc.currentScreen), 60);
 		add("11_pause", () -> mc.createIntegratedServerLoader().createAndStart("demo", MinecraftServer.DEMO_LEVEL_INFO,
 				GeneratorOptions.DEMO_OPTIONS, WorldPresets::createDemoOptions), 40);
-		add("12_video_ingame", () -> mc.setScreen(new VideoOptionsScreen(new GameMenuScreen(true), mc.options)), 20);
+		add("12_video_ingame", () -> mc.setScreen(new VideoOptionsScreen(mc.currentScreen, mc.options)), 20);
 		add("13_title_continue", () -> {
 			mc.world.disconnect();
 			mc.disconnect();
 			mc.setScreen(new TitleScreen());
 		}, 60);
-		add("14_worlds", () -> mc.setScreen(new SelectWorldScreen(new TitleScreen())), 60);
+		add("14_worlds", () -> mc.setScreen(new SelectWorldScreen(mc.currentScreen)), 60);
 		language("ru_ru", "15_title_ru");
-		add("16_worlds_ru", () -> mc.setScreen(new SelectWorldScreen(new TitleScreen())), 60);
+		add("16_worlds_ru", () -> mc.setScreen(new SelectWorldScreen(mc.currentScreen)), 60);
 		language("en_us", "17_title_en");
 		ClientTickEvents.END_CLIENT_TICK.register(Shots::tick);
 	}
