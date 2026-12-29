@@ -3,7 +3,7 @@ package com.petrik.menu.inventory;
 import com.petrik.menu.ui.Theme;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.gui.screen.ingame.AbstractInventoryScreen;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.screen.slot.Slot;
@@ -16,7 +16,7 @@ public final class InventorySkin {
 	}
 
 	public static boolean open() {
-		return MinecraftClient.getInstance().currentScreen instanceof InventoryScreen;
+		return MinecraftClient.getInstance().currentScreen instanceof AbstractInventoryScreen<?>;
 	}
 
 	public static void panel(DrawContext context, PlayerScreenHandler handler, int x, int y) {
@@ -41,7 +41,7 @@ public final class InventorySkin {
 		}
 	}
 
-	private static void rivet(DrawContext context, int x, int y) {
+	static void rivet(DrawContext context, int x, int y) {
 		context.fill(x, y, x + 3, y + 4, Theme.COPPER_DARK);
 		context.fill(x, y, x + 3, y + 3, Theme.COPPER);
 	}

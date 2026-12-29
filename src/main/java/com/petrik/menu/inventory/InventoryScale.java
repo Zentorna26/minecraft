@@ -17,9 +17,11 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.util.Window;
+import net.minecraft.item.ItemGroup;
 import net.minecraft.text.Text;
 import org.slf4j.LoggerFactory;
 
@@ -33,6 +35,9 @@ public final class InventoryScale {
 	/** Window with its frame, in interface pixels. */
 	private static final int NEED_WIDTH = 184;
 	private static final int NEED_HEIGHT = 174;
+	/** The creative one is wider and has tabs above and below. */
+	private static final int NEED_WIDTH_CREATIVE = 201;
+	private static final int NEED_HEIGHT_CREATIVE = 194;
 
 	/** Steps above or below the normal interface scale. */
 	private static int steps;
@@ -44,11 +49,14 @@ public final class InventoryScale {
 	public static void register() {
 		load();
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-			if (screen.getClass() == InventoryScreen.class) addControls((InventoryScreen) screen);
+			if (screen.getClass() == InventoryScreen.class || screen.getClass() == CreativeInventoryScreen.class) addControls(screen);
 		});
 	}
 
-	private static void addControls(InventoryScreen screen) {
+	private static void addControls(Screen screen) {
+		boolean creative = screen instanceof CreativeInventoryScreen;
+		int panelWidth = creative ? CreativeSkin.WIDTH : 176;
+		int panelHeight = creative ? CreativeSkin.HEIGHT : 166;
 		HandledScreenAccessor place = (HandledScreenAccessor) screen;
 		MenuButton smaller = new MenuButton(Text.literal("-"), Kind.NORMAL, true, b -> change(-1));
 		MenuButton bigger = new MenuButton(Text.literal("+"), Kind.NORMAL, true, b -> change(1));
@@ -60,12 +68,21 @@ public final class InventoryScale {
 
 		// The window slides sideways when the recipe book opens.
 		ScreenEvents.beforeRender(screen).register((s, context, mouseX, mouseY, delta) -> {
+			if (creative) {
+				// The search field needs that spot; Ctrl + wheel still works there.
+				boolean free = CreativeSkin.tabType() != ItemGroup.Type.SEARCH;
+				smaller.visible = free;
+				bigger.visible = free;
+				smaller.place(place.petrik$x() + 141, place.petrik$y() + 3, 13, 12);
+				bigger.place(place.petrik$x() + 156, place.petrik$y() + 3, 13, 12);
+				return;
+			}
 			smaller.place(place.petrik$x() + 137, place.petrik$y() + 62, 15, 16);
 			bigger.place(place.petrik$x() + 154, place.petrik$y() + 62, 15, 16);
 		});
 		ScreenMouseEvents.allowMouseScroll(screen).register((s, mouseX, mouseY, horizontal, vertical) -> {
-			boolean inside = mouseX >= place.petrik$x() && mouseX < place.petrik$x() + 176
-					&& mouseY >= place.petrik$y() && mouseY < place.petrik$y() + 166;
+			boolean inside = mouseX >= place.petrik$x() && mouseX < place.petrik$x() + panelWidth
+					&& mouseY >= place.petrik$y() && mouseY < place.petrik$y() + panelHeight;
 			if (!inside || vertical == 0 || !Screen.hasControlDown()) return true;
 			change(vertical > 0 ? 1 : -1);
 			return false;
@@ -81,7 +98,8 @@ public final class InventoryScale {
 		save();
 		MinecraftClient client = MinecraftClient.getInstance();
 		client.send(() -> {
-			if (!(client.currentScreen instanceof InventoryScreen screen)) return;
+			Screen screen = client.currentScreen;
+			if (!isInventory(screen)) return;
 			Window window = client.getWindow();
 			window.setScaleFactor(scaleFor(steps));
 			applied = true;
@@ -111,6 +129,7 @@ public final class InventoryScale {
 
 	private static boolean isInventory(Screen screen) {
 		MinecraftClient client = MinecraftClient.getInstance();
+		if (screen instanceof CreativeInventoryScreen) return true;
 		return screen != null && screen.getClass() == InventoryScreen.class
 				&& client.interactionManager != null && !client.interactionManager.hasCreativeInventory();
 	}
@@ -121,9 +140,12 @@ public final class InventoryScale {
 	}
 
 	private static int scaleFor(int steps) {
-		Window window = MinecraftClient.getInstance().getWindow();
+		MinecraftClient client = MinecraftClient.getInstance();
+		Window window = client.getWindow();
 		int normal = normalScale();
-		int max = Math.max(normal, Math.min(window.getFramebufferWidth() / NEED_WIDTH, window.getFramebufferHeight() / NEED_HEIGHT));
+		boolean creative = client.interactionManager != null && client.interactionManager.hasCreativeInventory();
+		int max = Math.max(normal, Math.min(window.getFramebufferWidth() / (creative ? NEED_WIDTH_CREATIVE : NEED_WIDTH),
+				window.getFramebufferHeight() / (creative ? NEED_HEIGHT_CREATIVE : NEED_HEIGHT)));
 		return Math.max(1, Math.min(max, normal + steps));
 	}
 

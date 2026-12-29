@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 import com.petrik.menu.inventory.InventoryScale;
+import com.petrik.menu.mixin.CreativeInventoryScreenAccessor;
 import com.petrik.menu.screen.PetrikTitleScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
@@ -20,10 +21,14 @@ import net.minecraft.client.gui.screen.option.SoundOptionsScreen;
 import net.minecraft.client.gui.screen.option.VideoOptionsScreen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.WorldPresets;
 import org.lwjgl.glfw.GLFW;
@@ -68,6 +73,7 @@ public final class Shots {
 			items.setStack(2, new ItemStack(Items.TORCH, 48));
 			items.setStack(9, new ItemStack(Items.COPPER_INGOT, 64));
 			items.setStack(10, new ItemStack(Items.IRON_INGOT, 38));
+			items.setStack(13, new ItemStack(Items.CRAFTING_TABLE, 3));
 			items.setStack(20, new ItemStack(Items.REDSTONE, 12));
 			mc.setScreen(new InventoryScreen(mc.player));
 			// Rest the pointer on the copper ingots.
@@ -89,6 +95,25 @@ public final class Shots {
 			mc.setScreen(new GameMenuScreen(true));
 			System.out.println("[petrik] scale in pause " + mc.getWindow().getScaleFactor());
 		}, 20);
+		add("12f_creative_wait", () -> {
+			mc.setScreen(null);
+			mc.getServer().execute(() -> mc.getServer().getPlayerManager().getPlayerList().get(0).changeGameMode(GameMode.CREATIVE));
+		}, 20);
+		add("12g_creative", () -> {
+			mc.options.getGuiScale().setValue(2);
+			mc.onResolutionChanged();
+			mc.setScreen(new InventoryScreen(mc.player));
+		}, 20);
+		add("12h_creative_click_plus", () -> press("+"), 20);
+		add("12i_creative_search", () -> tab(ItemGroup.Type.SEARCH), 20);
+		add("12j_creative_own", () -> tab(ItemGroup.Type.INVENTORY), 20);
+		add("12k_survival_again", () -> {
+			mc.setScreen(null);
+			System.out.println("[petrik] scale after creative " + mc.getWindow().getScaleFactor());
+			mc.getServer().execute(() -> mc.getServer().getPlayerManager().getPlayerList().get(0).changeGameMode(GameMode.SURVIVAL));
+			mc.options.getGuiScale().setValue(0);
+			mc.onResolutionChanged();
+		}, 20);
 		add("13_title_continue", () -> {
 			mc.world.disconnect();
 			mc.disconnect();
@@ -99,6 +124,22 @@ public final class Shots {
 		add("16_worlds_ru", () -> mc.setScreen(new SelectWorldScreen(mc.currentScreen)), 60);
 		language("en_us", "17_title_en");
 		ClientTickEvents.END_CLIENT_TICK.register(Shots::tick);
+	}
+
+	private static void press(String label) {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		for (var child : mc.currentScreen.children()) {
+			if (child instanceof ClickableWidget button && button.getMessage().getString().equals(label)) {
+				System.out.println("[petrik] pressed " + label + ": " + mc.currentScreen.mouseClicked(button.getX() + 5, button.getY() + 5, 0));
+				return;
+			}
+		}
+		System.out.println("[petrik] no button " + label);
+	}
+
+	private static void tab(ItemGroup.Type type) {
+		var screen = (CreativeInventoryScreenAccessor) MinecraftClient.getInstance().currentScreen;
+		ItemGroups.getGroups().stream().filter(group -> group.getType() == type).findFirst().ifPresent(screen::petrik$setSelectedTab);
 	}
 
 	private static void language(String code, String name) {
